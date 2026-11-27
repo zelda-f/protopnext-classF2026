@@ -35,6 +35,7 @@ def run_simple_eval_epoch(model, dataloader, num_classes, device, acc_only=False
     - acc_only: If true, only accuracy metric will be calculated. Default=False. 
     - interp_metrics: If true, interpretable metrics will be calculated. Default=True.
     - fairness_metrics: If true, fairness metrics will be calculated. Default=False.
+    - fairness_config: Path to fairness configuration file. Required if fairness_metrics=True. 
 
     Returns:
     - Dataframe of calculated metrics, {metric name: metric value}.
@@ -56,11 +57,16 @@ def run_simple_eval_epoch(model, dataloader, num_classes, device, acc_only=False
         acc_only=acc_only,
     ) if run_interp_metrics else NullMetrics()) # Null metrics return empty dictionaries for calculated metrics
 
+    if run_fairness_metrics:
+        try: 
+            privileged_classes, unprivileged_classes = get_fairness_config(fairness_config)
+        except FileNotFoundError: 
+            print("Fairness Config file required for fairness metrics to run")
+
     fairness_metrics = (FairnessTrainingMetrics(
         num_classes=num_classes,
-        ## TODO: Fill these in with the actual privileged and unprivileged class names
-        privileged_classes = [1, 2, 3], 
-        unprivileged_classes = [4, 5, 6],
+        privileged_classes = privileged_classes, 
+        unprivileged_classes = unprivileged_classes,
         concentration=1.0,
         device="cpu",
 
@@ -113,7 +119,11 @@ def load_and_eval(
     test_dataloader,
     device,
     num_classes,
+    run_interp_metrics=True,
+    run_fairness_metrics=False
+    fairness_config=""
     acc_only=False,
+
 ):
     """
     Run evaluations on the selected runs.
@@ -149,6 +159,9 @@ def load_and_eval(
                 val_dataloader,
                 num_classes=num_classes,
                 device=device,
+                run_interp_metrics=run_interp_metrics,
+                run_fairness_metrics=run_fairness_metrics,
+                fairness_config=fairness_config,
                 acc_only=acc_only,
             )
 
@@ -158,6 +171,9 @@ def load_and_eval(
                 test_dataloader,
                 num_classes=num_classes,
                 device=device,
+                run_interp_metrics=True,
+                run_fairness_metrics=False,
+                fairness_config=fairness_config,
                 acc_only=acc_only,
             )
 
@@ -282,6 +298,9 @@ class ModelParameter(click.ParamType):
     default="CUB200",
     help="Dataset to evaluate on",
 )
+@click.option("--run-interp-metrics", is_flag=True, help="Run the standard interpretablility metrics", default=True)
+@click.option("--run-fairness-metrics", is_flag=True, help="Run the standard fairness metrics", default=False)
+@click.option("--fairness-config", type=string, default="", help="Path to fairness configuration file.")
 @click.option("--acc-only", is_flag=True, help="Only calculate accuracy", default=False)
 def run(
     model: Dict[str, str],
@@ -289,6 +308,8 @@ def run(
     device: str,
     batch_size: int,
     dataset: str,
+    run_interp_metrics: bool,
+    run_fairness_metrics: bool, 
     acc_only: bool,
 ):
     """
@@ -299,6 +320,9 @@ def run(
     device: Device to run the evaluation on.
     batch_size: Batch size for evaluation.
     dataset: Dataset to evaluate on.
+    run_interp_metrics: Run the standard interpretablility metrics.
+    run_fairness_metrics: Run the standard fairness metrics.
+    fairness_config: Path to fairness configuration file. 
     acc_only: Only calculate accuracy.
     """
 
@@ -321,6 +345,9 @@ def run(
         test_loader,
         device=device,
         num_classes=num_classes,
+        run_interp_metrics=run_interp_metrics,
+        run_fairness_metrics=run_fairness_metrics,
+        fairness_config=fairness_config,
         acc_only=acc_only,
     )
 
