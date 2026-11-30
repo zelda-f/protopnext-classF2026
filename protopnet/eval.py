@@ -2,7 +2,7 @@ import csv
 import datetime
 import logging
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, Optional, List, Tuple
 
 import click
 import numpy as np
@@ -23,7 +23,7 @@ def format_metrics(metrics):
     )
 
 
-def run_simple_eval_epoch(model, dataloader, num_classes, device, acc_only=False, run_interp_metrics=True, run_fairness_metrics=False):
+def run_simple_eval_epoch(model, dataloader, num_classes, device, acc_only=False, run_interp_metrics=True, run_fairness_metrics=False, fairness_config=""):
     """
     Run a simple evaluation loop.
 
@@ -112,6 +112,41 @@ def run_simple_eval_epoch(model, dataloader, num_classes, device, acc_only=False
     del interp_metrics
     return epoch_metrics_dict
 
+def load_fairness_groups(config_path: Path) -> Tuple[List[str], List[str]]:
+    """
+    Parse a fairness YAML file.
+
+    Args:
+        config_path: Path to the YAML file.
+
+    Returns:
+        (privileged_classes, unprivileged_classes)
+    """
+    with open(config_path, "r") as f:
+        cfg = yaml.safe_load(f) or {}
+
+    fairness = cfg.get("fairness")
+    if not isinstance(fairness, dict):
+        raise ValueError(f"{config_path}: missing top-level 'fairness' section")
+
+    privileged = [str(c) for c in (fairness.get("privileged") or [])]
+    unprivileged = [str(c) for c in (fairness.get("unprivileged") or [])]
+
+    if not privileged:
+        raise ValueError(f"{config_path}: 'privileged' is missing or empty")
+    if not unprivileged:
+        raise ValueError(f"{config_path}: 'unprivileged' is missing or empty")
+
+    for name, group in (("privileged", privileged), ("unprivileged", unprivileged)):
+        dupes = {c for c in group if group.count(c) > 1}
+        if dupes:
+            raise ValueError(f"Duplicate classes in '{name}': {sorted(dupes)}")
+
+    overlap = set(privileged) & set(unprivileged)
+    if overlap:
+        raise ValueError(f"Classes in both groups: {sorted(overlap)}")
+
+    return privileged, unprivileged
 
 def load_and_eval(
     models: Dict[str, str],
@@ -132,6 +167,11 @@ def load_and_eval(
     - models - A dictionary of model_name: model_path.
     - dataloader: The evaluation dataloader.
     - device: The device all calculations will be on.
+    - num_classes: The number of classes
+    - run_interp_metrics: Flag to run interpretability metrics (default = True)
+    - run_fairness_metrics: Flag to run fairness metrics (default = False)
+    - fairness_config: the path to yaml configuration file for the fairness metrics 
+                       (default = "", required for run_fairness_metrics)
 
     Returns:
     - Dataframe of calculated metrics.

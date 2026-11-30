@@ -187,6 +187,35 @@ python -m protopnet eval models.csv --dataset cub200 --output results.csv
 python -m protopnet visualization model.pth --dataset cub200
 ```
 
+### Metrics with the Command Line Interface
+You can configure metrics with the CLI using metrics flags.
+
+```bash
+# The default is to run the pre-congifured interpretability metrics. 
+python -m protopnet train-protopnet --dataset cub200 --run-interp-metrics True
+
+# Only run accuracy metrics
+python -m protopnet train-protopnet --dataset cub200 --acc-only True --run-interp-metrics False
+
+# Run fairness metrics
+python -m protopnet train-protopnet --dataset cub200 --run-fairness-metrics True --fairness-config 'path/to/yaml/config'
+```
+
+To run fairness metrics you must supply a yaml config file which defines the privileged and unprivileged groups. Below is an example of how to structure the yaml file for accurate processing. 
+
+```yaml
+# Fairness configuration for protoPnext evaluation.
+# Classes do not need to appear in either group.
+fairness:
+  privileged:
+    - cat
+    - dog
+    - horse
+  unprivileged:
+    - axolotl
+    - pangolin
+```
+
 ## Datasets
 
 Available datasets:
@@ -223,6 +252,7 @@ For example, the `ProtoPNetTrainingSchedule` has the following layout:
 - Julia Yang
 - Giyoung Kim
 - Alina Jade Barnett
+- Zelda Ferris
 
 ## References
 
@@ -234,3 +264,7 @@ For example, the `ProtoPNetTrainingSchedule` has the following layout:
 6. Huang et al. Evaluation and improvement of interpretability for self-explainable part-prototype networks. ICCV, 2023.
 7. Willard et al. This looks better than that: Better interpretable models with protopnext. arXiv preprint arXiv:2406.14675 (2024).
 8. Moffett et al. Cosine Similarity is Almost All You Need (for Prototypical-Part Models). WACV, 2026.
+9. Foulds et al. Differential Fairness. NeurIPS, 2019.
+10. Feldman et al. Certifying and Removing Disparate Impact. SIGKDD, 2014.
+11. Hardt et al. Equality of Opportunity in Supervised Learning. NeurIPS, 2016.
+12. Islam et al. An Intersectional Definition of Fairness. IEEE, 2020.

@@ -529,10 +529,9 @@ class EqualOpportunityDifference(FairnessMetrics):
 
 class DifferentialFairness(FairnessMetrics):
     """
-    (Islam et al., 2020)
     Differential fairness (DF) is defined as:
     Smoothed empirical differential fairness epsilon (see smoothed_edf()) of the correct/incorrect
-    outcome across privileged vs. unprivileged class groups. Fair value = 0.
+    outcome across privileged vs. unprivileged class groups. Fair value = 0.(Islam et al., 2020)
 
     Differential fairness is symmetrical, meaning it does not indicate which group is favored. 
     
