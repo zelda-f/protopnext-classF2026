@@ -201,19 +201,19 @@ python -m protopnet train-protopnet --dataset cub200 --acc-only True --run-inter
 python -m protopnet train-protopnet --dataset cub200 --run-fairness-metrics True --fairness-config 'path/to/yaml/config'
 ```
 
-To run fairness metrics you must supply a yaml config file which defines the privileged and unprivileged groups. Below is an example of how to structure the yaml file for accurate processing. 
+To run fairness metrics you must supply a yaml config file which defines the privileged and unprivileged groups. Below is an example of how to structure the yaml file for accurate processing. **NOTE** the classes must be integers that correspond to the class name. 
 
 ```yaml
 # Fairness configuration for protoPnext evaluation.
 # Classes do not need to appear in either group.
 fairness:
   privileged:
-    - cat
-    - dog
-    - horse
+    - 1
+    - 2
+    - 3
   unprivileged:
-    - axolotl
-    - pangolin
+    - 4
+    - 5
 ```
 
 ## Datasets

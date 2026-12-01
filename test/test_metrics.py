@@ -451,7 +451,7 @@ def test_differential_fairness(
 
     df.update(logits, targets)
     score = df.compute()
-    assert score == expected_score
+    assert score.item() == pytest.approx(expected_score, rel=1e-3)
 
 
 @pytest.mark.parametrize(

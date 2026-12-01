@@ -129,8 +129,8 @@ def load_fairness_groups(config_path: Path) -> Tuple[List[str], List[str]]:
     if not isinstance(fairness, dict):
         raise ValueError(f"{config_path}: missing top-level 'fairness' section")
 
-    privileged = [str(c) for c in (fairness.get("privileged") or [])]
-    unprivileged = [str(c) for c in (fairness.get("unprivileged") or [])]
+    privileged = [int(c) for c in (fairness.get("privileged") or [])]
+    unprivileged = [int(c) for c in (fairness.get("unprivileged") or [])]
 
     if not privileged:
         raise ValueError(f"{config_path}: 'privileged' is missing or empty")
